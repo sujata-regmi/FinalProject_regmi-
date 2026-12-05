@@ -3,7 +3,9 @@ package edu.towson.cosc442.halls7800.engine;
 import edu.towson.cosc442.halls7800.entity.Monster;
 import edu.towson.cosc442.halls7800.entity.Npc;
 import edu.towson.cosc442.halls7800.item.Item;
+import edu.towson.cosc442.halls7800.world.Floor;
 import edu.towson.cosc442.halls7800.world.Position;
+import edu.towson.cosc442.halls7800.world.Terrain;
 import edu.towson.cosc442.halls7800.world.Trap;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -23,6 +25,50 @@ public class FloorContents {
     private final Map<Position, Trap> traps = new LinkedHashMap<>();
     private final List<Npc> npcs = new ArrayList<>();
     private final Map<Position, Integer> fires = new LinkedHashMap<>();
+    private final Map<Position, Integer> shrineCharges = new LinkedHashMap<>();
+
+    /**
+     * Initializes charges for the shrine altars on an eligible floor. Charges are derived from
+     * existing terrain, so altar state does not affect floor generation or randomness.
+     *
+     * @param floor the floor whose initial contents these are
+     */
+    public void initializeShrineAltars(Floor floor) {
+        Objects.requireNonNull(floor, "floor");
+        if (floor.depth() < 1 || floor.depth() > 9) {
+            return;
+        }
+        for (Position altar : floor.positionsOf(Terrain.ALTAR)) {
+            shrineCharges.putIfAbsent(altar, 3);
+        }
+    }
+
+    /**
+     * @param p position of an altar
+     * @return remaining shrine charges, or {@code -1} if this altar has no power
+     */
+    public int shrineChargesAt(Position p) {
+        return shrineCharges.getOrDefault(p, -1);
+    }
+
+    /**
+     * Spends charges from a powered shrine altar.
+     *
+     * @param p altar position
+     * @param amount number of charges to spend
+     * @return {@code true} if the altar had enough charges and they were spent
+     */
+    public boolean spendShrineCharges(Position p, int amount) {
+        if (amount < 1) {
+            throw new IllegalArgumentException("amount must be positive");
+        }
+        int charges = shrineChargesAt(p);
+        if (charges < amount) {
+            return false;
+        }
+        shrineCharges.put(p, charges - amount);
+        return true;
+    }
 
     /** @return the monsters, in the order they were added */
     public List<Monster> monsters() {

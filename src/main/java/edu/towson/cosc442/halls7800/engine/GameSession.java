@@ -742,7 +742,9 @@ public class GameSession {
         }
         Floor created = floorSource.createFloor(depth);
         floors.put(depth, created);
-        contentsByDepth.put(depth, floorSource.populate(created));
+        FloorContents contents = floorSource.populate(created);
+        contents.initializeShrineAltars(created);
+        contentsByDepth.put(depth, contents);
         return created;
     }
 

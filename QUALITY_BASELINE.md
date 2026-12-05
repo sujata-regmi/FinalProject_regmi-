@@ -75,6 +75,25 @@ Coverage values come from `target/site/jacoco/jacoco.xml`. Because the first bas
 8. **Baseline static-analysis and mutation evidence is not yet collected**
    - SpotBugs and PIT were not included in this first baseline run.
 
+## Additional SQA Tool Investigation: PMD
+
+PMD was selected as an additional Java static-analysis tool because it can inspect the code without running the game and complements the project's existing coverage (JaCoCo), mutation-testing (PIT), and bug-pattern (SpotBugs) tools. The project's Maven configuration now declares the PMD Maven plugin, and the analysis was run with:
+
+```text
+./mvnw -B pmd:pmd
+```
+
+The run completed successfully using PMD 7.17.0 and produced `target/pmd.xml`. It reported 26 findings in the current source tree:
+
+- 20 instances of unnecessary parentheses, mostly in `TileRenderer`.
+- 4 empty catch blocks.
+- 1 unused formal parameter.
+- 1 unnecessary fully qualified name.
+
+These are prompts for review, not confirmed defects. The readability findings are low-risk cleanup candidates; the empty catch blocks are the most valuable to inspect because swallowing exceptions can make failures harder to diagnose, though an empty catch may be intentional in context. This first run provides a static-analysis baseline and concrete review targets without changing application behavior.
+
+The plugin is currently report-only: PMD findings do not fail the build, and the GitHub Actions workflow has not been changed to run PMD. The generated report is under `target/` and is not part of the source documentation.
+
 ## Reported-Bug Priority for Later Work
 
 1. Lost gold buying from Conover — severe purchase integrity and inventory-state risk.

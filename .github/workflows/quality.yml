@@ -22,4 +22,7 @@ jobs:
       - name: Build and run the tests
         run: ./mvnw -B clean test
 
+      - name: Run PMD analysis
+        run: ./mvnw -B pmd:pmd
+
       # Additional steps can be added here.

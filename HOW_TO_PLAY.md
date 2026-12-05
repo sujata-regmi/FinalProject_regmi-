@@ -74,6 +74,10 @@ Areas drawn dimmer with a bluish tint are places you have seen before but cannot
   use one, buy one, or have it deciphered. Some potions are harmful; try them when you are healthy.
 - **Equipment.** Weapons and armor may be better (+1, +2...) or cursed (negative). You learn which
   when you equip them, and a cursed item cannot be removed until the curse is lifted.
+- **Shrine altars.** On floors 1–9, drop an unidentified potion or scroll on a shrine altar to
+  learn its kind, or drop unidentified weapon or armor to reveal its upgrade and whether it is
+  cursed. Each altar has three charges. A later drop of known cursed equipment uses two charges to
+  lift its curse and set its upgrade to +0. The Atrium and Sanctum altars have no power.
 - **Experience.** Defeating monsters earns experience. Each level makes you tougher, and every third
   level lets you choose a perk.
 - **Vaults and secrets.** Locked vaults hold treasure; each floor's key is somewhere on that floor.

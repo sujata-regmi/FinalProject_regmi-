@@ -74,3 +74,5 @@ On one of the guardian floors (I think it was the Spaghetti Hydra one, depth 3) 
 hidden trapdoor before I'd even found the guardian, and fell to the next floor. I didn't have to
 fight it at all. I thought the guardians are supposed to seal the way down until you beat them?
 The notice board in the Atrium says so too.
+
+

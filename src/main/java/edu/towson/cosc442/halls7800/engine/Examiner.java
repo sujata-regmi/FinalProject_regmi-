@@ -9,6 +9,7 @@ import edu.towson.cosc442.halls7800.entity.Player;
 import edu.towson.cosc442.halls7800.item.Item;
 import edu.towson.cosc442.halls7800.world.FloorView;
 import edu.towson.cosc442.halls7800.world.Position;
+import edu.towson.cosc442.halls7800.world.Terrain;
 import edu.towson.cosc442.halls7800.world.Trap;
 import java.util.ArrayList;
 import java.util.List;
@@ -35,7 +36,12 @@ public final class Examiner {
             return "You haven't seen that spot.";
         }
         if (!floor.isVisible(p)) {
-            return "You remember " + withArticle(floor.terrainAt(p).appearance().description()) + " there.";
+            String description = "You remember " + withArticle(floor.terrainAt(p).appearance().description())
+                    + " there.";
+            if (floor.terrainAt(p) == Terrain.ALTAR) {
+                description += " " + altarStatus(session, p);
+            }
+            return description;
         }
         List<String> parts = new ArrayList<>();
         Player player = session.player();
@@ -63,6 +69,9 @@ public final class Examiner {
         if (trap != null && !trap.isHidden()) {
             parts.add("There is " + withArticle(trap.type().displayName()) + " here.");
         }
+        if (floor.terrainAt(p) == Terrain.ALTAR) {
+            parts.add(altarStatus(session, p));
+        }
         List<Item> items = session.itemsAt(p);
         if (!items.isEmpty()) {
             List<String> names = new ArrayList<>();
@@ -73,6 +82,17 @@ public final class Examiner {
         }
         parts.add("Terrain: " + floor.terrainAt(p).appearance().description() + ".");
         return String.join(" ", parts);
+    }
+
+    private static String altarStatus(GameSession session, Position p) {
+        int charges = session.contents().shrineChargesAt(p);
+        if (charges < 0) {
+            return "This altar has no power.";
+        }
+        if (charges == 0) {
+            return "The shrine altar is dormant.";
+        }
+        return "The shrine altar has " + charges + (charges == 1 ? " charge" : " charges") + " remaining.";
     }
 
     /**
