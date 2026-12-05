@@ -58,6 +58,7 @@ class ReplayRunnerTest {
         assertNotNull(carried);
         moveTo(original, scenario.altarPosition());
         original.submit(new DropCommand(original.player().inventory().indexOf(carried)));
+        original.submit(new PickUpCommand());
 
         RunRecord saved = RunRecord.parse(RunRecord.of(original).toText());
         GameSession restored = ReplayRunner.replay(saved);
@@ -69,6 +70,7 @@ class ReplayRunnerTest {
                 restored.contents().shrineChargesAt(scenario.altarPosition()));
         assertEquals(original.identification().knownPotions(), restored.identification().knownPotions());
         assertEquals(original.identification().knownScrolls(), restored.identification().knownScrolls());
+        assertEquals(inventoryState(original), inventoryState(restored));
         assertEquals(original.render(), restored.render());
     }
 
@@ -115,6 +117,12 @@ class ReplayRunnerTest {
     private static boolean sameEquipment(Item left, Item right) {
         return left instanceof EquippableItem && right instanceof EquippableItem
                 && left.getClass() == right.getClass() && left.name(null).equals(right.name(null));
+    }
+
+    private static List<String> inventoryState(GameSession session) {
+        return session.player().inventory().items().stream()
+                .map(item -> item.getClass().getName() + ":" + item.describe(session.identification()))
+                .toList();
     }
 
     private static void moveTo(GameSession session, Position destination) {
