@@ -71,7 +71,11 @@ public final class Traps {
             }
             case TRAPDOOR -> {
                 int damage = player.takeDamage(3);
-                if (player.isAlive() && depth < session.deepestDepth() - 1) {
+                Monster boss = session.livingBoss();
+                if (player.isAlive() && boss != null) {
+                    session.message("The trapdoor opens, but " + boss.subject()
+                            + "'s seal holds you on this floor. You take " + damage + " damage.");
+                } else if (player.isAlive() && depth < session.deepestDepth() - 1) {
                     session.message("The floor gives way beneath you! You fall, taking " + damage + " damage.");
                     session.changeFloor(depth + 1);
                 } else {
