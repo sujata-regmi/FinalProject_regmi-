@@ -73,6 +73,24 @@ class ShrineAltarTest {
     }
 
     @Test
+    void documentationScrollRevealsHarmlessAltarEasterEggInLookMode() {
+        GameSession game = shrineGame();
+        Scroll scroll = new Scroll(Scroll.Kind.DOCUMENTATION, 1);
+        game.player().inventory().add(scroll);
+        int turnBefore = game.turn();
+
+        String description = Examiner.describe(game, ALTAR);
+
+        assertTrue(description.contains("It works on my machine"), description);
+        assertEquals(3, game.contents().shrineChargesAt(ALTAR));
+        assertTrue(game.player().inventory().contains(scroll));
+        assertEquals(turnBefore, game.turn());
+
+        GameSession withoutScroll = shrineGame();
+        assertFalse(Examiner.describe(withoutScroll, ALTAR).contains("It works on my machine"));
+    }
+
+    @Test
     void droppingUnidentifiedWeaponRevealsItsUpgradeAndCurse() {
         GameSession game = shrineGame();
         Weapon weapon = new Weapon(Weapon.Kind.DAGGER, -2, false);

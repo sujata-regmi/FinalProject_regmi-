@@ -7,6 +7,7 @@ import edu.towson.cosc442.halls7800.entity.MonsterTrait;
 import edu.towson.cosc442.halls7800.entity.Npc;
 import edu.towson.cosc442.halls7800.entity.Player;
 import edu.towson.cosc442.halls7800.item.Item;
+import edu.towson.cosc442.halls7800.item.Scroll;
 import edu.towson.cosc442.halls7800.world.FloorView;
 import edu.towson.cosc442.halls7800.world.Position;
 import edu.towson.cosc442.halls7800.world.Terrain;
@@ -92,7 +93,14 @@ public final class Examiner {
         if (charges == 0) {
             return "The shrine altar is dormant.";
         }
-        return "The shrine altar has " + charges + (charges == 1 ? " charge" : " charges") + " remaining.";
+        String status = "The shrine altar has " + charges + (charges == 1 ? " charge" : " charges")
+                + " remaining.";
+        boolean carriesDocumentation = session.player().inventory().ofType(Scroll.class).stream()
+                .anyMatch(scroll -> scroll.kind() == Scroll.Kind.DOCUMENTATION);
+        if (carriesDocumentation) {
+            status += " A tiny inscription reads, \"It works on my machine.\"";
+        }
+        return status;
     }
 
     /**
