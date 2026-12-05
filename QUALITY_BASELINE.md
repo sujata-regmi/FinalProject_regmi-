@@ -92,28 +92,63 @@ The run completed successfully using PMD 7.17.0 and produced `target/pmd.xml`. I
 
 These are prompts for review, not confirmed defects. The readability findings are low-risk cleanup candidates; the empty catch blocks are the most valuable to inspect because swallowing exceptions can make failures harder to diagnose, though an empty catch may be intentional in context. This first run provides a static-analysis baseline and concrete review targets without changing application behavior.
 
-The plugin is currently report-only: PMD findings do not fail the build, and the GitHub Actions workflow has not been changed to run PMD. The generated report is under `target/` and is not part of the source documentation.
+PMD is currently report-only: findings do not fail the build. The GitHub Actions workflow runs PMD after the test step. The generated report is under `target/` and is not part of the source documentation.
 
-## Reported-Bug Priority for Later Work
+## Reported-Bug Disposition
 
-1. Lost gold buying from Conover — severe purchase integrity and inventory-state risk.
-2. Continue restores incorrect state — severe seed/save/replay determinism risk.
-3. Fell past a guardian — explicit gameplay invariant bypass.
-4. Archivist counts only one requirements page — clear quest progress defect.
-5. Shield does not prevent poison — lower but meaningful status-effect correctness issue.
+All five beta reports in `BUGS.md` have a fix and focused regression coverage:
 
-## Proposed Baseline Improvements
+- Lost gold buying from Conover — purchase validation now precedes state changes.
+- Continue/replay state — stunned player actions are recorded before stun processing.
+- Guardian trapdoor bypass — descent is blocked while the floor guardian is alive.
+- Archivist page count — quest progress sums stack quantities rather than counting stacks.
+- Shield and poison — on-hit effects require damage to get through the shield.
 
-- Establish a reliable issue and pull-request workflow.
-- Add persistent repository instructions for AI/agent work.
-- Add focused inventory, save/replay, quest, guardian, and status-effect tests.
-- Integrate broader CI evidence, including coverage, static analysis, mutation testing, and artifacts.
-- Investigate at least one additional quality tool or technique.
-- Implement one feature and one Easter egg with deterministic tests.
+The exact seed-61 Continue report was not reproduced; its underlying missed-action recording mechanism is covered by a deterministic replay regression test.
+
+## Final Follow-up Evidence
+
+After the reported defects and feature work, `./mvnw -B clean test` completed successfully:
+
+- Tests: 43
+- Failures, errors, skipped: 0
+- Java compiler release: 17
+
+The resulting JaCoCo report is under `target/site/jacoco/`. Aggregate coverage from `jacoco.csv`:
+
+| Metric | Covered | Total | Coverage |
+|---|---:|---:|---:|
+| Instructions | 14,863 | 35,712 | 41.62% |
+| Branches | 1,127 | 3,284 | 34.32% |
+| Lines | 2,649 | 6,122 | 43.27% |
+| Methods | 624 | 1,175 | 53.11% |
+
+These percentages should not be treated as a definitive before/after comparison with the inherited JaCoCo baseline: the baseline report records 30,303 lines and 584 classes, while the final report records 6,122 lines and 146 classes. The measured report scope differs and needs reconciliation before claiming a like-for-like coverage delta.
+
+### PIT mutation analysis
+
+PIT was run on the `quest`, `item`, and `combat` packages with:
+
+```text
+./mvnw -B org.pitest:pitest-maven:mutationCoverage '-DtargetClasses=edu.towson.cosc442.halls7800.quest.*,edu.towson.cosc442.halls7800.item.*,edu.towson.cosc442.halls7800.combat.*'
+```
+
+Result: 610 mutations generated, 150 killed (25% mutation coverage), 326 with no coverage, and 53% test strength. PIT reported 134 tests examined and ran 1,455 mutant tests. The report is under `target/pit-reports/`. This package-scoped result indicates meaningful remaining opportunity to strengthen tests; it is not a project-wide mutation score.
+
+### SpotBugs analysis
+
+SpotBugs was restricted to the same three packages:
+
+```text
+./mvnw -B spotbugs:spotbugs '-Dspotbugs.onlyAnalyze=edu.towson.cosc442.halls7800.quest.*,edu.towson.cosc442.halls7800.item.*,edu.towson.cosc442.halls7800.combat.*'
+```
+
+The analysis completed successfully and reported 12 priority-2 `CT_CONSTRUCTOR_THROW` findings: 11 in `item` classes and one in `quest.Quest`; none were reported in `combat`. This pattern flags exceptions escaping constructors and possible partially initialized objects. The findings need human review and are not, by themselves, confirmed exploitable vulnerabilities. The XML report is `target/spotbugsXml.xml`.
 
 ## Limitations
 
 - This baseline measures one local run using JDK 25 to execute a Java 17 project; later runs should be consistent with GitHub Actions JDK 17 for direct comparison.
-- Mutation score and SpotBugs findings are not yet established.
 - Coverage is broad evidence of executed code, not evidence of complete behavior or release readiness.
-- The baseline has not yet reproduced or verified any of the five beta-user reports.
+- At baseline, none of the five beta-user reports had been reproduced or verified.
+- PIT and SpotBugs results above cover only the selected packages, not the whole application.
+- The final JaCoCo scope differs from the inherited baseline, so a comparable coverage delta is not established.

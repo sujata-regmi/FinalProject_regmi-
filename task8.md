@@ -1,37 +1,47 @@
-Task 8 — Final software-quality reassessment
-Overall: The project is measurably better protected than the inherited version: the test suite grew, several important gameplay defects were fixed, and PMD was added to CI. However, the quality evidence still has gaps, and one reported quest defect remains unresolved.
+# Task 8 — Final Software-Quality Reassessment
 
-Baseline comparison
+## Overall assessment
 
-Evidence	  Inherited baseline       Current final run
-Tests	      14 passed	               42 passed,0 fail
-line coverage	30.47%	               43.23%
-branch coverage	20.60%	               34.20%
-method coverage	36.64%	               52.85%
+The project has stronger regression protection and all five beta-reported defects have been fixed with focused tests. The 43-test clean run passed, PMD runs in CI, and scoped PIT and SpotBugs analyses provide additional quality evidence. Important limitations remain: JaCoCo report scopes are not comparable, mutation coverage is modest, and analysis was limited to selected packages.
 
+## Baseline comparison
 
+| Evidence | Inherited baseline | Final run |
+|---|---:|---:|
+| Tests | 14 passed | 43 passed, 0 failures |
+| Line coverage | 30.47% | 43.27% |
+| Branch coverage | 20.60% | 34.32% |
+| Method coverage | 36.64% | 53.11% |
+| CI analysis | Build and tests | Build, tests, and PMD |
 
-CI checks	Build and tests	Build, tests, and PMD
-The coverage figures are encouraging: line coverage increased by 12.76 percentage points, branch coverage by 13.60, and method coverage by 16.21. But treat those deltas as provisional, not a definitive apples-to-apples comparison: the baseline report lists 30,303 lines and 584 classes, while the latest report covers 6,121 lines and 146 classes. That scope difference needs to be explained or corrected by regenerating both reports with matching inputs before making a strong coverage-improvement claim. The initial figures and assessment limitations are in QUALITY_BASELINE.md.
+The coverage percentages are directional only, not a confirmed like-for-like comparison. The inherited JaCoCo report lists 30,303 lines and 584 classes; the final report lists 6,122 lines and 146 classes. This difference in measured scope must be reconciled before making a definitive coverage improvement claim.
 
-Where quality improved
-- Four of the five beta-reported defects have been addressed: shop purchases no longer consume gold or stock when inventory is full; stunned turns are recorded for replay; living guardians block trapdoor descent; and fully shield-absorbed attacks no longer apply poison.
-- Regression tests now cover those fixes and related inventory, replay, and shrine behavior. The most recent ./mvnw -B clean test passed 42 tests.
-- Shrine Altars and the small Easter egg were added with tests intended to protect existing game behavior.
-- The CI workflow now runs PMD after tests, in addition to the build and test steps: quality.yml.
+## Improvements delivered
 
+- Fixed all five beta-reported defects: shop purchase integrity, stunned-turn replay recording, guardian trapdoor protection, requirements-page stack counting, and shield/poison interaction.
+- Added focused tests for the reported behaviors and related inventory, replay, and shrine behavior.
+- Implemented Shrine Altars and a harmless Documentation-scroll Easter egg.
+- Added PMD to the GitHub Actions workflow. PMD remains report-only.
+- Final validation: `./mvnw -B clean test` — 43 tests, 0 failures, errors, or skips.
 
-Important remaining risks
+## Additional analysis
 
-- The Archivist page-count defect is still present. The quest counts page objects, not the quantities in their stacks, in countQuestItems. 
+PIT was run against `quest`, `item`, and `combat`: 610 mutations generated, 150 killed (25%), 326 had no coverage, and test strength was 53%. It examined 134 tests and ran 1,455 mutant tests. This is scoped evidence, not a project-wide mutation score.
 
-- Automated coverage remains limited. Final line coverage is 43.23% and branch coverage is 34.20%, so substantial behavior remains untested. 
+SpotBugs was run against the same packages and reported 12 priority-2 `CT_CONSTRUCTOR_THROW` findings: 11 in `item` classes and one in `quest.Quest`, with none in `combat`. These flag exceptions escaping constructors and warrant review; they are not automatically confirmed vulnerabilities.
 
-- Static-analysis findings remain. The final PMD run succeeded but still reports 26 findings, including four empty catch blocks. 
+PMD reported 26 findings in its latest recorded run: 20 unnecessary-parentheses findings, four empty catch blocks, one unused parameter, and one unnecessary fully qualified name. The findings are prompts for review rather than confirmed defects.
 
-- Replay evidence has a limitation. A deterministic test covers the stunned-turn replay failure mechanism, but the original beta report’s exact seed-61 sequence was not reproduced.
+## Remaining risks and limitations
 
-Recommended next steps
-Prioritize fixing and testing the Archivist’s stacked-page count, then make the JaCoCo comparison reproducible from the inherited baseline. 
+- Coverage is still limited: final JaCoCo reports 43.27% line and 34.32% branch coverage.
+- Coverage figures cannot yet support a strict before-and-after claim because report scopes differ.
+- PIT killed 25% of generated mutations in the selected packages; 326 mutations had no coverage.
+- SpotBugs constructor warnings and PMD empty-catch findings require human review.
+- The exact seed-61 Continue sequence was not reproduced, though a deterministic test covers the underlying missed-action recording mechanism.
+- PIT and SpotBugs analyses cover only `quest`, `item`, and `combat`; full-project analysis and UI/end-to-end testing remain additional work.
 
+## Recommendation
+
+The system is better protected and appropriate for continued testing and demonstration, but the available evidence does not establish release readiness. Prioritize reconciling JaCoCo scope, reviewing static-analysis findings, improving mutation resistance, and adding broader end-to-end coverage. See [QUALITY_BASELINE.md](QUALITY_BASELINE.md) for commands, totals, and report locations.
 
