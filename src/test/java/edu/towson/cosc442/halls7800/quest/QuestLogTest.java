@@ -15,7 +15,9 @@ class QuestLogTest {
         assertTrue(pack.add(new QuestItem(QuestItem.Kind.REQUIREMENTS_PAGE, 1)));
         assertTrue(pack.add(new QuestItem(QuestItem.Kind.REQUIREMENTS_PAGE, 1)));
         assertTrue(pack.add(new QuestItem(QuestItem.Kind.REQUIREMENTS_PAGE, 1)));
+        assertTrue(pack.add(new QuestItem(QuestItem.Kind.DIPLOMA, 1)));
 
         assertEquals(3, QuestLog.countQuestItems(pack, QuestItem.Kind.REQUIREMENTS_PAGE));
+        assertEquals(1, QuestLog.countQuestItems(pack, QuestItem.Kind.DIPLOMA));
     }
 }
